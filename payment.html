@@ -7,69 +7,261 @@
   <meta name="theme-color" content="#090e1a">
   <title>دفع رسوم البحث | بحثي الذكي</title>
   <link rel="stylesheet" href="styles.css">
+
   <style>
     * { box-sizing:border-box; }
-    body { min-height:100vh; background:#090e1a; color:#e7edf5; font-family:inherit; }
-    .page { width:min(760px,92%); margin:35px auto 60px; }
-    .back { color:#00d4ff; text-decoration:none; display:inline-block; margin-bottom:22px; }
-    .heading { text-align:center; margin-bottom:25px; }
-    .heading h1 { font-size:clamp(25px,5vw,36px); margin-bottom:10px; }
-    .heading p { color:#9eacc1; line-height:1.8; }
+
+    body {
+      min-height:100vh;
+      background:#090e1a;
+      color:#e7edf5;
+      font-family:inherit;
+    }
+
+    .page {
+      width:min(760px,92%);
+      margin:35px auto 60px;
+      display:none;
+    }
+
+    .loading {
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#00d4ff;
+    }
+
+    .back {
+      color:#00d4ff;
+      text-decoration:none;
+      display:inline-block;
+      margin-bottom:22px;
+    }
+
+    .account-bar {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:20px;
+      padding:12px 15px;
+      background:#101d30;
+      border:1px solid #263c57;
+      border-radius:12px;
+    }
+
+    .account-email {
+      color:#9eacc1;
+      font-size:13px;
+      direction:ltr;
+    }
+
+    .logout-btn {
+      background:#351923;
+      color:#ffb7c3;
+      border:1px solid #87404f;
+      border-radius:8px;
+      padding:9px 13px;
+      cursor:pointer;
+      font:inherit;
+    }
+
+    .heading {
+      text-align:center;
+      margin-bottom:25px;
+    }
+
+    .heading h1 {
+      font-size:clamp(25px,5vw,36px);
+      margin-bottom:10px;
+    }
+
+    .heading p {
+      color:#9eacc1;
+      line-height:1.8;
+    }
+
     .card {
       background:linear-gradient(145deg,#111c30,#0b1322);
-      border:1px solid #263c57; border-radius:17px;
-      padding:22px; margin-bottom:18px;
+      border:1px solid #263c57;
+      border-radius:17px;
+      padding:22px;
+      margin-bottom:18px;
     }
-    .card h2 { font-size:19px; margin:0 0 17px; color:#00d4ff; }
-    .price { text-align:center; padding:20px; background:#0a1424; border-radius:13px; }
-    .price strong { display:block; font-size:38px; color:#00d4ff; }
-    .price span { color:#9eacc1; }
+
+    .card h2 {
+      font-size:19px;
+      margin:0 0 17px;
+      color:#00d4ff;
+    }
+
+    .price {
+      text-align:center;
+      padding:20px;
+      background:#0a1424;
+      border-radius:13px;
+    }
+
+    .price strong {
+      display:block;
+      font-size:38px;
+      color:#00d4ff;
+    }
+
+    .price span {
+      color:#9eacc1;
+    }
+
     .wallet {
-      background:#0a1424; border:1px solid #344b66;
-      border-radius:13px; padding:17px; text-align:center;
+      background:#0a1424;
+      border:1px solid #344b66;
+      border-radius:13px;
+      padding:17px;
+      text-align:center;
     }
-    .wallet-number { font-size:25px; font-weight:bold; direction:ltr; display:block; margin:10px; }
+
+    .wallet-number {
+      font-size:25px;
+      font-weight:bold;
+      direction:ltr;
+      display:block;
+      margin:10px;
+    }
+
     .copy {
-      background:#182a42; border:1px solid #46617f; color:white;
-      padding:10px 18px; border-radius:9px; cursor:pointer; font:inherit;
+      background:#182a42;
+      border:1px solid #46617f;
+      color:white;
+      padding:10px 18px;
+      border-radius:9px;
+      cursor:pointer;
+      font:inherit;
     }
-    .steps { color:#c6d4e5; line-height:2.1; padding-right:20px; }
-    .field { margin-bottom:17px; }
-    .field label { display:block; margin-bottom:8px; font-size:14px; }
+
+    .steps {
+      color:#c6d4e5;
+      line-height:2.1;
+      padding-right:20px;
+    }
+
+    .field {
+      margin-bottom:17px;
+    }
+
+    .field label {
+      display:block;
+      margin-bottom:8px;
+      font-size:14px;
+    }
+
     .field input {
-      width:100%; min-height:48px; padding:12px;
-      background:#080f1c; border:1px solid #30445e;
-      border-radius:10px; color:white; font:inherit;
+      width:100%;
+      min-height:48px;
+      padding:12px;
+      background:#080f1c;
+      border:1px solid #30445e;
+      border-radius:10px;
+      color:white;
+      font:inherit;
     }
-    .field input:focus { outline:none; border-color:#00d4ff; }
-    input[type=file] { padding:10px; }
+
+    .field input:focus {
+      outline:none;
+      border-color:#00d4ff;
+    }
+
+    input[type=file] {
+      padding:10px;
+    }
+
     .preview {
-      display:none; width:100%; max-height:300px; object-fit:contain;
-      margin-top:12px; border-radius:10px; background:#080f1c;
+      display:none;
+      width:100%;
+      max-height:300px;
+      object-fit:contain;
+      margin-top:12px;
+      border-radius:10px;
+      background:#080f1c;
     }
+
     .primary {
-      width:100%; min-height:50px; border:0; border-radius:10px;
-      color:white; font:inherit; font-weight:bold; cursor:pointer;
+      width:100%;
+      min-height:50px;
+      border:0;
+      border-radius:10px;
+      color:white;
+      font:inherit;
+      font-weight:bold;
+      cursor:pointer;
       background:linear-gradient(90deg,#00a9d6,#6c65ff);
     }
+
+    .primary:disabled {
+      opacity:.55;
+      cursor:not-allowed;
+    }
+
     .notice {
-      color:#9eacc1; font-size:13px; line-height:1.9; margin-top:13px;
+      color:#9eacc1;
+      font-size:13px;
+      line-height:1.9;
+      margin-top:13px;
     }
+
     .error {
-      display:none; padding:13px; margin-bottom:15px;
-      border-radius:10px; background:#351923;
-      border:1px solid #87404f; color:#ffb7c3; line-height:1.8;
+      display:none;
+      padding:13px;
+      margin-bottom:15px;
+      border-radius:10px;
+      background:#351923;
+      border:1px solid #87404f;
+      color:#ffb7c3;
+      line-height:1.8;
+      overflow-wrap:anywhere;
     }
+
     .success {
-      display:none; padding:18px; border-radius:13px;
-      background:#102c28; border:1px solid #267b68;
-      color:#b8f3df; line-height:2;
+      display:none;
+      padding:18px;
+      border-radius:13px;
+      background:#102c28;
+      border:1px solid #267b68;
+      color:#b8f3df;
+      line-height:2;
+      overflow-wrap:anywhere;
     }
-    @media(max-width:520px) { .card { padding:17px; } }
+
+    .request-id {
+      direction:ltr;
+      display:block;
+      margin-top:8px;
+      color:#fff;
+      overflow-wrap:anywhere;
+    }
+
+    @media(max-width:520px) {
+      .card { padding:17px; }
+    }
   </style>
 </head>
+
 <body>
-  <main class="page">
+
+  <div id="loadingScreen" class="loading">
+    جارٍ التحقق من الحساب...
+  </div>
+
+  <main class="page" id="page">
+
+    <div class="account-bar">
+      <span class="account-email" id="accountEmail"></span>
+      <button type="button" class="logout-btn" id="logoutButton">
+        تسجيل الخروج
+      </button>
+    </div>
+
     <a href="review.html" class="back">← العودة لمراجعة البيانات</a>
 
     <header class="heading">
@@ -79,20 +271,32 @@
 
     <section class="card">
       <h2>رسوم إنشاء البحث</h2>
+
       <div class="price">
         <strong id="price">50 جنيهًا</strong>
         <span>السعر الحالي لكل بحث</span>
       </div>
-      <p class="notice">السعر المعروض افتراضي حاليًا، وسيتم ربطه بإعدادات المالك في قاعدة البيانات.</p>
+
+      <p class="notice">
+        السعر الحالي 50 جنيهًا، وسيتم ربط تغييره بإعدادات المالك لاحقًا.
+      </p>
     </section>
 
     <section class="card">
       <h2>بيانات التحويل</h2>
+
       <div class="wallet">
         <span>حوّل المبلغ إلى رقم فودافون كاش التالي</span>
-        <strong class="wallet-number" id="walletNumber">01035649512</strong>
-        <button type="button" class="copy" id="copyButton">نسخ الرقم</button>
+
+        <strong class="wallet-number" id="walletNumber">
+          01035649512
+        </strong>
+
+        <button type="button" class="copy" id="copyButton">
+          نسخ الرقم
+        </button>
       </div>
+
       <ol class="steps">
         <li>افتح محفظة فودافون كاش.</li>
         <li>حوّل مبلغ رسوم البحث إلى الرقم الموضح.</li>
@@ -103,43 +307,120 @@
 
     <section class="card" id="submissionCard">
       <h2>إرسال إثبات الدفع</h2>
+
       <div id="errorMessage" class="error"></div>
 
       <form id="paymentForm">
+
         <div class="field">
           <label for="transactionId">رقم عملية التحويل</label>
-          <input id="transactionId" type="text" required maxlength="100"
-                 placeholder="اكتب رقم العملية كما يظهر في الإيصال">
+
+          <input
+            id="transactionId"
+            type="text"
+            required
+            maxlength="100"
+            placeholder="اكتب رقم العملية كما يظهر في الإيصال"
+          >
         </div>
 
         <div class="field">
           <label for="receipt">صورة إيصال التحويل</label>
-          <input id="receipt" type="file" accept="image/jpeg,image/png,image/webp" required>
-          <img id="receiptPreview" class="preview" alt="معاينة الإيصال">
+
+          <input
+            id="receipt"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            required
+          >
+
+          <img
+            id="receiptPreview"
+            class="preview"
+            alt="معاينة الإيصال"
+          >
         </div>
 
         <button type="submit" class="primary" id="submitButton">
           إرسال طلب الدفع للمراجعة
         </button>
+
         <p class="notice">
-          إرسال الطلب لا يعني قبول الدفع. سيقوم المالك بمراجعة الإيصال ورقم العملية يدويًا.
-          لا يبدأ إنشاء البحث إلا بعد الموافقة.
+          إرسال الطلب لا يعني قبول الدفع. سيقوم المالك بمراجعة الإيصال
+          ورقم العملية يدويًا. لا يبدأ إنشاء البحث إلا بعد الموافقة.
         </p>
+
       </form>
     </section>
 
     <div id="successMessage" class="success">
-      تم تجهيز بيانات الطلب في هذه الصفحة، لكن لم يتم إرسالها إلى الخادم بعد.
-      يلزم ربط الصفحة بخدمة آمنة لحفظ الطلب وصورة الإيصال وإشعار المالك.
+      تم إرسال طلب الدفع بنجاح إلى قاعدة البيانات.
+
+      <br>
+      حالة الطلب: في انتظار مراجعة المالك.
+
+      <br>
+      رقم الطلب:
+      <strong id="requestId" class="request-id"></strong>
+
+      <p>
+        لن يبدأ إنشاء البحث إلا بعد موافقة المالك على الدفع.
+      </p>
     </div>
+
   </main>
 
-  <script>
+  <script type="module">
+    import {
+      auth,
+      db,
+      onAuthStateChanged,
+      signOut,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "./firebase.js";
+
+    import { uploadReceipt } from "./cloudinary.js";
+
     const walletNumber = "01035649512";
+    const PRICE = 50;
+
+    const loadingScreen = document.getElementById("loadingScreen");
+    const page = document.getElementById("page");
+    const accountEmail = document.getElementById("accountEmail");
+
     const receiptInput = document.getElementById("receipt");
     const preview = document.getElementById("receiptPreview");
     const errorBox = document.getElementById("errorMessage");
+    const submitButton = document.getElementById("submitButton");
+
+    let currentUser = null;
     let receiptFile = null;
+    let isSubmitting = false;
+    let previewUrl = null;
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("auth.html");
+        return;
+      }
+
+      currentUser = user;
+      accountEmail.textContent = user.email || "حساب الطالب";
+
+      loadingScreen.style.display = "none";
+      page.style.display = "block";
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.replace("auth.html");
+      } catch {
+        showError("تعذر تسجيل الخروج. حاول مرة أخرى.");
+      }
+    });
 
     document.getElementById("copyButton").addEventListener("click", async () => {
       try {
@@ -150,17 +431,33 @@
       }
     });
 
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = "block";
+    }
+
     receiptInput.addEventListener("change", () => {
       errorBox.style.display = "none";
-      const file = receiptInput.files[0];
+
+      const file = receiptInput.files?.[0];
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
 
       if (!file) {
         receiptFile = null;
         preview.style.display = "none";
+        preview.removeAttribute("src");
         return;
       }
 
-      const allowed = ["image/jpeg", "image/png", "image/webp"];
+      const allowed = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ];
 
       if (!allowed.includes(file.type)) {
         showError("ارفع صورة بصيغة JPG أو PNG أو WEBP فقط.");
@@ -179,20 +476,56 @@
       }
 
       receiptFile = file;
-      preview.src = URL.createObjectURL(file);
+      previewUrl = URL.createObjectURL(file);
+      preview.src = previewUrl;
       preview.style.display = "block";
     });
 
-    function showError(message) {
-      errorBox.textContent = message;
-      errorBox.style.display = "block";
+    function readTeamData() {
+      try {
+        const saved = sessionStorage.getItem("bahthy_team_data");
+        return saved ? JSON.parse(saved) : null;
+      } catch {
+        return null;
+      }
     }
 
-    document.getElementById("paymentForm").addEventListener("submit", (event) => {
+    function validateTeamData(data) {
+      const validSubjects = [
+        "arabic",
+        "history",
+        "programming",
+        "math",
+        "physics",
+        "english"
+      ];
+
+      return Boolean(
+        data &&
+        validSubjects.includes(data.subject) &&
+        typeof data.topic === "string" &&
+        data.topic.trim() &&
+        Array.isArray(data.students) &&
+        data.students.length >= 2 &&
+        data.students.length <= 6 &&
+        data.students.every(name => typeof name === "string")
+      );
+    }
+
+    document.getElementById("paymentForm").addEventListener("submit", async (event) => {
       event.preventDefault();
+
+      if (isSubmitting) return;
+
       errorBox.style.display = "none";
 
-      const transactionId = document.getElementById("transactionId").value.trim();
+      if (!currentUser) {
+        showError("يجب تسجيل الدخول أولًا.");
+        return;
+      }
+
+      const transactionId =
+        document.getElementById("transactionId").value.trim();
 
       if (!transactionId) {
         showError("اكتب رقم عملية التحويل.");
@@ -204,29 +537,92 @@
         return;
       }
 
-      const teamData = sessionStorage.getItem("bahthy_team_data");
+      const teamData = readTeamData();
 
-      if (!teamData) {
-        showError("بيانات البحث غير موجودة. ارجع إلى صفحة بيانات الفريق.");
+      if (!validateTeamData(teamData)) {
+        showError("بيانات البحث غير مكتملة أو غير صحيحة. ارجع إلى صفحة الفريق وأعد إدخال البيانات.");
         return;
       }
 
-      const pendingRequest = {
-        transactionId,
-        receiptName: receiptFile.name,
-        receiptSize: receiptFile.size,
-        walletNumber,
-        submittedAt: new Date().toISOString(),
-        status: "pending_review"
-      };
+      isSubmitting = true;
+      submitButton.disabled = true;
+      submitButton.textContent = "جارٍ رفع الإيصال وإرسال الطلب...";
 
-      sessionStorage.setItem(
-        "bahthy_payment_draft",
-        JSON.stringify(pendingRequest)
-      );
+      try {
+        // رفع صورة الإيصال إلى Cloudinary
+        const uploadedReceipt = await uploadReceipt(receiptFile);
 
-      document.getElementById("successMessage").style.display = "block";
-      document.getElementById("submissionCard").style.display = "none";
+        if (!uploadedReceipt?.secure_url) {
+          throw new Error("لم نحصل على رابط صورة الإيصال من خدمة الرفع.");
+        }
+
+        // حفظ طلب الدفع في Firestore
+        const requestData = {
+          userId: currentUser.uid,
+          userEmail: currentUser.email || "",
+          transactionId,
+          walletNumber,
+          amount: PRICE,
+          currency: "EGP",
+
+          receiptUrl: uploadedReceipt.secure_url,
+          receiptPublicId: uploadedReceipt.public_id || "",
+
+          subject: teamData.subject,
+          subjectName: teamData.subjectName || "",
+          topic: teamData.topic,
+
+          teamData: {
+            groupName: teamData.groupName || "",
+            schoolName: teamData.schoolName || "",
+            teacherName: teamData.teacherName || "",
+            startDate: teamData.startDate || "",
+            students: teamData.students
+          },
+
+          status: "pending_review",
+          createdAt: serverTimestamp()
+        };
+
+        const requestRef = await addDoc(
+          collection(db, "paymentRequests"),
+          requestData
+        );
+
+        document.getElementById("requestId").textContent = requestRef.id;
+
+        document.getElementById("submissionCard").style.display = "none";
+        document.getElementById("successMessage").style.display = "block";
+
+        sessionStorage.setItem(
+          "bahthy_last_payment_request",
+          requestRef.id
+        );
+
+      } catch (error) {
+        console.error("Payment submission error:", error);
+
+        let message = error?.message || "حدث خطأ أثناء إرسال طلب الدفع.";
+
+        if (
+          error?.code === "permission-denied" ||
+          error?.code === "firestore/permission-denied"
+        ) {
+          message = "تم رفع الإيصال، لكن قاعدة البيانات رفضت حفظ الطلب بسبب صلاحيات Firestore. نحتاج ضبط قواعد قاعدة البيانات.";
+        } else if (
+          error?.code === "unavailable" ||
+          error?.code === "firestore/unavailable"
+        ) {
+          message = "قاعدة البيانات غير متاحة حاليًا. حاول مرة أخرى.";
+        }
+
+        showError(message);
+
+        submitButton.disabled = false;
+        submitButton.textContent = "إعادة محاولة إرسال طلب الدفع";
+
+        isSubmitting = false;
+      }
     });
   </script>
 </body>
