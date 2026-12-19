@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090e1a">
+  <title>موضوعات البحث | بحثي الذكي</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { min-height:100vh; }
+    .topics-page { width:min(1100px,92%); margin:40px auto; }
+    .topics-header { text-align:center; margin-bottom:30px; }
+    .topics-header h1 { font-size:clamp(25px,5vw,38px); margin-bottom:12px; }
+    .topics-header p { color:#aab7ca; }
+    .topics-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:17px;
+    }
+    .topic-card {
+      background:linear-gradient(145deg,#111c30,#0b1322);
+      border:1px solid #263c57;
+      border-radius:17px;
+      padding:22px;
+      display:flex;
+      flex-direction:column;
+      gap:17px;
+      transition:.25s;
+    }
+    .topic-card:hover {
+      transform:translateY(-4px);
+      border-color:#00d4ff;
+      box-shadow:0 10px 30px #00d4ff13;
+    }
+    .topic-number { color:#00d4ff; font-size:13px; }
+    .topic-name { color:#f1f5fb; font-size:16px; line-height:1.9; flex:1; }
+    .choose-topic {
+      border:0; border-radius:10px; padding:12px;
+      background:linear-gradient(90deg,#00a9d6,#6c65ff);
+      color:white; font-weight:bold; cursor:pointer;
+      font-family:inherit;
+    }
+    .choose-topic:hover { filter:brightness(1.12); }
+    .back-link {
+      display:inline-block; margin-bottom:22px;
+      color:#00d4ff; text-decoration:none;
+    }
+    .empty-state {
+      text-align:center; padding:35px; color:#ff8b9d;
+      background:#171827; border-radius:15px;
+    }
+  </style>
+</head>
+<body>
+  <main class="topics-page">
+    <a class="back-link" href="subjects.html">← العودة إلى المواد</a>
+
+    <header class="topics-header">
+      <h1 id="subjectTitle">موضوعات البحث</h1>
+      <p>اختر موضوع البحث الذي تريد العمل عليه</p>
+    </header>
+
+    <section class="topics-grid" id="topicsGrid"></section>
+  </main>
+
+  <script>
+    const subjects = {
+      arabic: {
+        title: "اللغة العربية",
+        topics: [
+          "التحول الرقمي والهوية",
+          "الذكاء الاصطناعي واللغة",
+          "العامية والفصحى في الإعلانات",
+          "الأدب وصورة المجتمع المصري",
+          "القراءة الناقدة",
+          "الخطأ اللغوي والفكر العلمي",
+          "البلاغة والخطاب الإعلامي التفاعلي",
+          "الحوار والتناظر والتسامح",
+          "صورة الوطن في الشعر والنثر",
+          "رحلة البطل في الرواية"
+        ]
+      },
+      history: {
+        title: "التاريخ الوطني",
+        topics: [
+          "دور مصر في مساندة الدول العربية",
+          "خروج العدوان الثلاثي من مصر",
+          "قناة السويس ومواقف الدول من إعادتها",
+          "طرد الهكسوس ودور أحمس الأول",
+          "دور مصر في مواجهة المغول",
+          "ثورة 1919م والنتائج الاجتماعية",
+          "ثورة 1952م والنتائج الاجتماعية",
+          "المقاومة الشعبية ضد الاحتلال البريطاني",
+          "الحرب العالمية الأولى ومصر",
+          "تلاحم الشعب والجيش لاسترداد الأرض"
+        ]
+      },
+      programming: {
+        title: "البرمجة والذكاء الاصطناعي",
+        topics: [
+          "قانون مور وطاقة الخوادم",
+          "الحوسبة الطرفية والمدن الذكية",
+          "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي",
+          "المراجعة البشرية وأخطاء الذكاء الاصطناعي التوليدي",
+          "تنوع البيانات والتحيز في الذكاء الاصطناعي",
+          "التشفير والمصادقة وتأمين الاتصال (HTTPS/TLS)",
+          "الصلاحيات الأقل وحماية الملفات المدرسية",
+          "الاستجابة للحوادث: عزل الجهاز المصاب",
+          "الهيكلية ثلاثية الطبقات وتطبيقات الويب",
+          "تصميم تجربة المستخدم (UX/UI) والتحسين التكراري"
+        ]
+      },
+      math: {
+        title: "الرياضيات",
+        topics: [
+          "توظيف كثيرات الحدود والمقادير الكسرية في نمذجة وتحسين كفاءة نقل البيانات في الشبكات الرقمية",
+          "توظيف المتتابعات والمتسلسلات في نمذجة استهلاك الكهرباء وترشيد الطاقة",
+          "توظيف الأعداد المركبة والمعادلات التربيعية في نمذجة تغير الجهد الكهربائي وتحليل مخاطر تلف الأجهزة المنزلية والإلكترونية",
+          "توظيف معادلات المستقيمات والدوائر في النمذجة الرياضية لتحديد المواقع المثلى لأبراج الاتصالات وتحسين التغطية الجغرافية",
+          "توظيف الدوال المثلثية في النمذجة الرياضية لحركة أمواج البحر وتحليل ارتفاعها وسعتها وعلاقتها بتآكل السواحل",
+          "توظيف الدوال الأسية واللوغاريتمات في النمذجة الرياضية لتناقص تركيز الدواء في جسم المريض بمرور الزمن",
+          "توظيف التكامل المحدد في النمذجة الرياضية لحساب الطاقة الكهربائية الناتجة عن الألواح الشمسية وتحليل فترات الإنتاج الأعلى",
+          "توظيف المتغيرات العشوائية والاحتمالات والقيمة المتوقعة والتباين في تحليل العلاقة بين عمر المريض ونتائج العمليات الجراحية",
+          "توظيف التفاضل والتكامل في النمذجة الرياضية لتحسين كفاءة الري بالتنقيط وترشيد استهلاك المياه",
+          "توظيف كثيرات الحدود والمعادلات التربيعية في النمذجة الرياضية لتحليل انتظام ضربات القلب باستخدام إشارات تخطيط القلب (ECG)"
+        ]
+      },
+      physics: {
+        title: "الفيزياء",
+        topics: [
+          "المشية الاصطناعية: تطبيق عزم القوة والتوازن الديناميكي للأطراف الاصطناعية للساق",
+          "الطول المحوري للعين والعدسات المصححة",
+          "المجالات الكهرومغناطيسية للأجهزة المنزلية وأداء شبكات الـ Wi-Fi",
+          "زاوية ميل شفرات توربينات الرياح والقوة الدافعة الكهربية المتولدة",
+          "طول البندول وكتلته والقدرة الكهربية المتولدة من الحركة الاهتزازية",
+          "الخلايا الشمسية أحادية البلورة مقابل متعددة الكريستالات"
+        ]
+      },
+      english: {
+        title: "اللغة الإنجليزية",
+        topics: [
+          "History Told Through School Life",
+          "Food as a Historical Archive",
+          "A School Day That Supports Sleep",
+          "A Calmer Examination Week",
+          "Movement Within a Crowded School",
+          "The Reading Escape Room",
+          "The Mini Arts Festival",
+          "Choosing What to Share",
+          "Where a School's Electricity Goes",
+          "Trees or Shade Structures"
+        ]
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const subjectKey = params.get("subject");
+    const subject = subjects[subjectKey];
+    const grid = document.getElementById("topicsGrid");
+    const title = document.getElementById("subjectTitle");
+
+    if (!subject) {
+      title.textContent = "المادة غير محددة";
+      grid.innerHTML = '<div class="empty-state">لم يتم تحديد مادة صحيحة. ارجع إلى صفحة المواد واختر المادة من جديد.</div>';
+    } else {
+      title.textContent = "موضوعات " + subject.title;
+
+      subject.topics.forEach((topic, index) => {
+        const card = document.createElement("article");
+        card.className = "topic-card";
+
+        const number = document.createElement("span");
+        number.className = "topic-number";
+        number.textContent = "الموضوع " + (index + 1);
+
+        const name = document.createElement("div");
+        name.className = "topic-name";
+        name.textContent = topic;
+
+        const button = document.createElement("button");
+        button.className = "choose-topic";
+        button.type = "button";
+        button.textContent = "اختيار هذا الموضوع";
+        button.addEventListener("click", () => {
+          const next = new URL("team.html", window.location.href);
+          next.searchParams.set("subject", subjectKey);
+          next.searchParams.set("topic", topic);
+          window.location.href = next.toString();
+        });
+
+        card.append(number, name, button);
+        grid.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
