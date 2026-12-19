@@ -13,28 +13,34 @@
       margin: auto;
       padding: 55px 0 90px;
     }
+
     .page-head {
       text-align: center;
       margin-bottom: 38px;
     }
+
     .page-head h1 {
       font-size: clamp(27px, 5vw, 42px);
       font-weight: 900;
       margin: 12px 0;
     }
+
     .page-head h1 span { color: var(--cyan); }
     .page-head p { color: var(--muted); font-size: 13px; }
+
     .back-link {
       display: inline-block;
       color: var(--muted);
       font-size: 13px;
       margin-bottom: 25px;
     }
+
     .subjects-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 18px;
     }
+
     .subject-card {
       position: relative;
       display: flex;
@@ -47,11 +53,13 @@
       transition: .25s;
       overflow: hidden;
     }
+
     .subject-card:hover {
       transform: translateY(-6px);
       border-color: var(--cyan);
       box-shadow: 0 15px 40px rgba(0,212,255,.08);
     }
+
     .subject-icon {
       width: 52px;
       height: 52px;
@@ -63,8 +71,10 @@
       font-size: 25px;
       margin-bottom: 18px;
     }
+
     .subject-card h2 { font-size: 18px; margin-bottom: 5px; }
     .subject-card p { color: var(--muted); font-size: 12px; }
+
     .subject-bottom {
       display: flex;
       justify-content: space-between;
@@ -75,7 +85,9 @@
       font-size: 12px;
       font-weight: 800;
     }
+
     .subject-bottom span:last-child { font-size: 20px; }
+
     .notice {
       margin-top: 28px;
       padding: 17px;
@@ -86,17 +98,69 @@
       text-align: center;
       font-size: 12px;
     }
+
+    .account-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .account-email {
+      color: var(--muted);
+      font-size: 12px;
+      direction: ltr;
+      overflow-wrap: anywhere;
+    }
+
+    .logout-button {
+      border: 1px solid var(--border);
+      background: #142238;
+      color: white;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .logout-button:disabled { opacity: .5; }
+
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      background: #090e1a;
+      color: #00d4ff;
+      font-size: 15px;
+    }
+
     @media(max-width: 800px) {
       .subjects-grid { grid-template-columns: repeat(2, 1fr); }
     }
+
     @media(max-width: 520px) {
       .subjects-grid { grid-template-columns: 1fr; }
       .subject-card { min-height: 190px; }
       .page-wrap { padding-top: 30px; }
+
+      .account-bar {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 5px;
+      }
+
+      .account-email { max-width: 155px; }
     }
   </style>
 </head>
+
 <body>
+  <div class="loading-screen" id="loadingScreen">
+    جارٍ التحقق من حسابك...
+  </div>
+
   <div class="ambient ambient-one"></div>
   <div class="ambient ambient-two"></div>
 
@@ -108,7 +172,13 @@
         <small>بحثي الذكي</small>
       </span>
     </a>
-    <a class="login-link" href="index.html">الرئيسية</a>
+
+    <div class="account-bar">
+      <span class="account-email" id="accountEmail"></span>
+      <button class="logout-button" id="logoutButton" type="button">
+        تسجيل الخروج
+      </button>
+    </div>
   </header>
 
   <main class="page-wrap">
@@ -121,6 +191,7 @@
     </div>
 
     <section class="subjects-grid">
+
       <a class="subject-card" href="topics.html?subject=arabic">
         <div class="subject-icon">ع</div>
         <h2>اللغة العربية</h2>
@@ -174,6 +245,7 @@
           <span>10 موضوعات</span><span>←</span>
         </div>
       </a>
+
     </section>
 
     <div class="notice">
@@ -184,9 +256,53 @@
   <footer class="footer">
     <div class="brand footer-brand">
       <span class="brand-icon">B</span>
-      <span><strong>BAHTHY</strong><small>بحثي الذكي</small></span>
+      <span>
+        <strong>BAHTHY</strong>
+        <small>بحثي الذكي</small>
+      </span>
     </div>
     <p>© 2026 BAHTHY. جميع الحقوق محفوظة.</p>
   </footer>
+
+  <script type="module">
+    import {
+      auth,
+      onAuthStateChanged,
+      signOut
+    } from "./firebase.js";
+
+    const loadingScreen = document.getElementById("loadingScreen");
+    const accountEmail = document.getElementById("accountEmail");
+    const logoutButton = document.getElementById("logoutButton");
+
+    let currentUser = null;
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("auth.html");
+        return;
+      }
+
+      currentUser = user;
+      accountEmail.textContent = user.email || "حساب الطالب";
+      loadingScreen.style.display = "none";
+    });
+
+    logoutButton.addEventListener("click", async () => {
+      if (!currentUser) return;
+
+      logoutButton.disabled = true;
+      logoutButton.textContent = "جارٍ الخروج...";
+
+      try {
+        await signOut(auth);
+        window.location.replace("auth.html");
+      } catch (error) {
+        alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
+        logoutButton.disabled = false;
+        logoutButton.textContent = "تسجيل الخروج";
+      }
+    });
+  </script>
 </body>
 </html>
