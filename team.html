@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090e1a">
+  <title>بيانات فريق البحث | بحثي الذكي</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { min-height:100vh; background:#090e1a; color:#e7edf5; font-family:inherit; }
+    .team-page { width:min(850px,92%); margin:35px auto 60px; }
+    .back-link { color:#00d4ff; text-decoration:none; display:inline-block; margin-bottom:22px; }
+    .page-heading { text-align:center; margin-bottom:25px; }
+    .page-heading h1 { font-size:clamp(25px,5vw,36px); margin-bottom:10px; }
+    .page-heading p { color:#9eacc1; line-height:1.8; }
+    .selected-topic {
+      background:#101d30; border:1px solid #24415f;
+      border-radius:15px; padding:18px; margin-bottom:22px;
+    }
+    .selected-topic span { color:#00d4ff; font-size:13px; }
+    .selected-topic strong { display:block; margin-top:8px; line-height:1.8; }
+    .form-card {
+      background:linear-gradient(145deg,#111c30,#0b1322);
+      border:1px solid #263c57; border-radius:18px; padding:23px;
+      margin-bottom:20px;
+    }
+    .form-card h2 { font-size:19px; margin:0 0 18px; }
+    .field { margin-bottom:17px; }
+    .field label { display:block; margin-bottom:8px; color:#dce7f5; font-size:14px; }
+    .field input, .field select {
+      width:100%; min-height:47px; padding:12px;
+      background:#080f1c; border:1px solid #30445e;
+      border-radius:10px; color:#fff; font:inherit; outline:none;
+    }
+    .field input:focus, .field select:focus { border-color:#00d4ff; }
+    .optional { color:#8193aa; font-size:12px; }
+    .students-list { display:grid; gap:12px; }
+    .student-row {
+      display:flex; align-items:center; gap:12px;
+      background:#0b1525; border:1px solid #263c57;
+      border-radius:12px; padding:13px;
+    }
+    .student-number { color:#00d4ff; font-weight:bold; min-width:65px; }
+    .student-row input { flex:1; min-width:0; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+    .secondary, .primary {
+      min-height:47px; padding:12px 18px; border-radius:10px;
+      font:inherit; font-weight:bold; cursor:pointer;
+    }
+    .secondary { background:#15243a; color:#dce7f5; border:1px solid #38506d; }
+    .primary {
+      width:100%; border:0; color:white;
+      background:linear-gradient(90deg,#00a9d6,#6c65ff);
+      margin-top:8px;
+    }
+    .primary:hover, .secondary:hover { filter:brightness(1.12); }
+    .notice { color:#9eacc1; font-size:13px; line-height:1.8; margin-top:12px; }
+    .error {
+      display:none; background:#351923; color:#ffb7c3;
+      border:1px solid #87404f; border-radius:10px;
+      padding:12px; margin-bottom:15px; line-height:1.7;
+    }
+    @media(max-width:520px) {
+      .form-card { padding:17px; }
+      .student-row { align-items:stretch; flex-direction:column; gap:8px; }
+      .student-number { min-width:0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="team-page">
+    <a class="back-link" href="subjects.html">← العودة للمواد</a>
+
+    <header class="page-heading">
+      <h1>بيانات فريق البحث</h1>
+      <p>أدخل بيانات الفريق. الحقول الاختيارية يمكن تركها فارغة.</p>
+    </header>
+
+    <section class="selected-topic">
+      <span>الموضوع المختار</span>
+      <strong id="topicName">جارٍ تحميل الموضوع...</strong>
+      <p id="subjectName" class="notice"></p>
+    </section>
+
+    <div id="errorMessage" class="error"></div>
+
+    <form id="teamForm">
+      <section class="form-card">
+        <h2>بيانات المجموعة</h2>
+
+        <div class="field">
+          <label for="groupName">اسم المجموعة <span class="optional">(اختياري)</span></label>
+          <input id="groupName" name="groupName" type="text" maxlength="100" placeholder="اسم المجموعة إن وجد">
+        </div>
+
+        <div class="field">
+          <label for="schoolName">اسم المدرسة <span class="optional">(اختياري)</span></label>
+          <input id="schoolName" name="schoolName" type="text" maxlength="150" placeholder="اسم المدرسة">
+        </div>
+
+        <div class="field">
+          <label for="teacherName">اسم المعلم أو المشرف <span class="optional">(اختياري)</span></label>
+          <input id="teacherName" name="teacherName" type="text" maxlength="150" placeholder="اسم المعلم أو المشرف">
+        </div>
+
+        <div class="field">
+          <label for="startDate">تاريخ بدء المشروع <span class="optional">(اختياري)</span></label>
+          <input id="startDate" name="startDate" type="date">
+        </div>
+      </section>
+
+      <section class="form-card">
+        <h2>أعضاء الفريق</h2>
+        <p class="notice">يمكن إضافة من طالبين إلى 6 طلاب. اترك الاسم فارغًا إذا أردت كتابته يدويًا على البحث.</p>
+
+        <div id="studentsList" class="students-list"></div>
+
+        <div class="actions">
+          <button type="button" class="secondary" id="addStudent">+ إضافة طالب</button>
+          <button type="button" class="secondary" id="removeStudent">− حذف آخر طالب</button>
+        </div>
+      </section>
+
+      <button type="submit" class="primary">متابعة إلى مراجعة البيانات ←</button>
+    </form>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const subject = params.get("subject") || "";
+    const topic = params.get("topic") || "";
+
+    const subjectNames = {
+      arabic: "اللغة العربية",
+      history: "التاريخ الوطني",
+      programming: "البرمجة والذكاء الاصطناعي",
+      math: "الرياضيات",
+      physics: "الفيزياء",
+      english: "اللغة الإنجليزية"
+    };
+
+    document.getElementById("topicName").textContent = topic || "لم يتم تحديد موضوع";
+    document.getElementById("subjectName").textContent =
+      subjectNames[subject] ? "المادة: " + subjectNames[subject] : "المادة غير محددة";
+
+    const studentsList = document.getElementById("studentsList");
+    const errorMessage = document.getElementById("errorMessage");
+    let studentCount = 2;
+
+    function createStudent(index) {
+      const row = document.createElement("div");
+      row.className = "student-row";
+
+      const number = document.createElement("span");
+      number.className = "student-number";
+      number.textContent = "الطالب " + index;
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.name = "studentName";
+      input.maxLength = 120;
+      input.placeholder = "اسم الطالب (اختياري)";
+      input.setAttribute("aria-label", "اسم الطالب " + index);
+
+      row.append(number, input);
+      return row;
+    }
+
+    function renderStudents() {
+      studentsList.replaceChildren();
+      for (let i = 1; i <= studentCount; i++) {
+        studentsList.appendChild(createStudent(i));
+      }
+    }
+
+    document.getElementById("addStudent").addEventListener("click", () => {
+      if (studentCount < 6) {
+        studentCount++;
+        renderStudents();
+      } else {
+        showError("الحد الأقصى للفريق هو 6 طلاب.");
+      }
+    });
+
+    document.getElementById("removeStudent").addEventListener("click", () => {
+      if (studentCount > 2) {
+        studentCount--;
+        renderStudents();
+      } else {
+        showError("يجب أن يتكون الفريق من طالبين على الأقل.");
+      }
+    });
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = "block";
+      errorMessage.scrollIntoView({ behavior:"smooth", block:"center" });
+    }
+
+    document.getElementById("teamForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      errorMessage.style.display = "none";
+
+      if (!subjectNames[subject] || !topic.trim()) {
+        showError("بيانات المادة أو الموضوع غير صحيحة. ارجع واختر الموضوع مرة أخرى.");
+        return;
+      }
+
+      const names = Array.from(
+        document.querySelectorAll('input[name="studentName"]')
+      ).map(input => input.value.trim());
+
+      const data = {
+        subject,
+        subjectName: subjectNames[subject],
+        topic,
+        groupName: document.getElementById("groupName").value.trim(),
+        schoolName: document.getElementById("schoolName").value.trim(),
+        teacherName: document.getElementById("teacherName").value.trim(),
+        startDate: document.getElementById("startDate").value,
+        students: names
+      };
+
+      sessionStorage.setItem("bahthy_team_data", JSON.stringify(data));
+
+      const next = new URL("review.html", window.location.href);
+      next.searchParams.set("subject", subject);
+      window.location.href = next.toString();
+    });
+
+    renderStudents();
+  </script>
+</body>
+</html>
