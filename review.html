@@ -10,7 +10,8 @@
   <style>
     * { box-sizing:border-box; }
     body { min-height:100vh; background:#090e1a; color:#e7edf5; font-family:inherit; }
-    .page { width:min(850px,92%); margin:35px auto 60px; }
+    .page { width:min(850px,92%); margin:35px auto 60px; display:none; }
+    .loading-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; color:#00d4ff; }
     .back { color:#00d4ff; text-decoration:none; display:inline-block; margin-bottom:22px; }
     .heading { text-align:center; margin-bottom:25px; }
     .heading h1 { font-size:clamp(25px,5vw,36px); margin-bottom:10px; }
@@ -49,6 +50,18 @@
       line-height:1.8;
     }
     .notice { color:#91a2b8; font-size:13px; line-height:1.8; }
+    .account-bar {
+      display:flex; justify-content:space-between; align-items:center;
+      gap:12px; flex-wrap:wrap; margin-bottom:20px;
+      padding:12px 15px; background:#101d30;
+      border:1px solid #263c57; border-radius:12px;
+    }
+    .account-email { color:#9eacc1; font-size:13px; direction:ltr; }
+    .logout-btn {
+      background:#351923; color:#ffb7c3;
+      border:1px solid #87404f; border-radius:8px;
+      padding:9px 13px; cursor:pointer; font:inherit;
+    }
     @media(max-width:520px) {
       .card { padding:17px; }
       .actions { grid-template-columns:1fr; }
@@ -56,7 +69,17 @@
   </style>
 </head>
 <body>
-  <main class="page">
+
+  <div id="loadingScreen" class="loading-screen">
+    جارٍ التحقق من تسجيل الدخول...
+  </div>
+
+  <main class="page" id="page">
+    <div class="account-bar">
+      <span class="account-email" id="accountEmail"></span>
+      <button type="button" class="logout-btn" id="logoutButton">تسجيل الخروج</button>
+    </div>
+
     <a class="back" id="backLink" href="subjects.html">← العودة للتعديل</a>
 
     <header class="heading">
@@ -65,6 +88,7 @@
     </header>
 
     <div id="errorMessage" class="error"></div>
+
     <div id="reviewContent" hidden>
       <section class="card">
         <h2>موضوع البحث</h2>
@@ -111,7 +135,38 @@
     </div>
   </main>
 
-  <script>
+  <script type="module">
+    import {
+      auth,
+      onAuthStateChanged,
+      signOut
+    } from "./firebase.js";
+
+    const loadingScreen = document.getElementById("loadingScreen");
+    const page = document.getElementById("page");
+    const accountEmail = document.getElementById("accountEmail");
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("auth.html");
+        return;
+      }
+
+      accountEmail.textContent = user.email || "حساب الطالب";
+      loadingScreen.style.display = "none";
+      page.style.display = "block";
+      loadReview();
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.replace("auth.html");
+      } catch {
+        alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
+      }
+    });
+
     const errorBox = document.getElementById("errorMessage");
     const reviewContent = document.getElementById("reviewContent");
 
@@ -121,43 +176,55 @@
       reviewContent.hidden = true;
     }
 
-    let data;
+    function setValue(id, value) {
+      const element = document.getElementById(id);
+      const clean = typeof value === "string" ? value.trim() : "";
 
-    try {
-      const saved = sessionStorage.getItem("bahthy_team_data");
-      data = saved ? JSON.parse(saved) : null;
-    } catch {
-      data = null;
+      element.textContent = clean;
+
+      if (!clean) {
+        element.classList.add("empty");
+      }
     }
 
-    const subjectNames = {
-      arabic: "اللغة العربية",
-      history: "التاريخ الوطني",
-      programming: "البرمجة والذكاء الاصطناعي",
-      math: "الرياضيات",
-      physics: "الفيزياء",
-      english: "اللغة الإنجليزية"
-    };
+    function loadReview() {
+      let data;
 
-    if (
-      !data ||
-      !subjectNames[data.subject] ||
-      typeof data.topic !== "string" ||
-      !data.topic.trim() ||
-      !Array.isArray(data.students) ||
-      data.students.length < 2 ||
-      data.students.length > 6
-    ) {
-      showError("لم نعثر على بيانات فريق صحيحة. ارجع إلى صفحة بيانات الفريق وأدخل البيانات من جديد.");
-    } else {
-      reviewContent.hidden = false;
-
-      function setValue(id, value) {
-        const element = document.getElementById(id);
-        const clean = typeof value === "string" ? value.trim() : "";
-        element.textContent = clean || "لم يتم إدخال بيانات";
-        if (!clean) element.classList.add("empty");
+      try {
+        const saved = sessionStorage.getItem("bahthy_team_data");
+        data = saved ? JSON.parse(saved) : null;
+      } catch {
+        data = null;
       }
+
+      const subjectNames = {
+        arabic: "اللغة العربية",
+        history: "التاريخ الوطني",
+        programming: "البرمجة والذكاء الاصطناعي",
+        math: "الرياضيات",
+        physics: "الفيزياء",
+        english: "اللغة الإنجليزية"
+      };
+
+      if (
+        !data ||
+        !subjectNames[data.subject] ||
+        typeof data.topic !== "string" ||
+        !data.topic.trim() ||
+        !Array.isArray(data.students) ||
+        data.students.length < 2 ||
+        data.students.length > 6
+      ) {
+        showError("لم نعثر على بيانات فريق صحيحة. ارجع إلى صفحة بيانات الفريق وأدخل البيانات من جديد.");
+        return;
+      }
+
+      if (!data.students.every(name => typeof name === "string")) {
+        showError("بيانات أسماء الطلاب غير صحيحة. ارجع إلى صفحة الفريق وأعد إدخال البيانات.");
+        return;
+      }
+
+      reviewContent.hidden = false;
 
       setValue("subject", subjectNames[data.subject]);
       setValue("topic", data.topic);
@@ -167,6 +234,7 @@
       setValue("startDate", data.startDate);
 
       const studentsContainer = document.getElementById("students");
+
       data.students.forEach((name, index) => {
         const card = document.createElement("div");
         card.className = "student";
@@ -175,7 +243,7 @@
         label.textContent = "الطالب " + (index + 1);
 
         const value = document.createElement("strong");
-        value.textContent = (typeof name === "string" && name.trim())
+        value.textContent = name.trim()
           ? name.trim()
           : "اسم متروك للكتابة اليدوية";
 
@@ -183,12 +251,14 @@
         studentsContainer.appendChild(card);
       });
 
-      document.getElementById("backLink").href =
+      const editUrl =
         "team.html?subject=" + encodeURIComponent(data.subject) +
         "&topic=" + encodeURIComponent(data.topic);
 
+      document.getElementById("backLink").href = editUrl;
+
       document.getElementById("editButton").addEventListener("click", () => {
-        window.location.href = document.getElementById("backLink").href;
+        window.location.href = editUrl;
       });
 
       document.getElementById("continueButton").addEventListener("click", () => {
