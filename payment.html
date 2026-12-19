@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090e1a">
+  <title>دفع رسوم البحث | بحثي الذكي</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    * { box-sizing:border-box; }
+    body { min-height:100vh; background:#090e1a; color:#e7edf5; font-family:inherit; }
+    .page { width:min(760px,92%); margin:35px auto 60px; }
+    .back { color:#00d4ff; text-decoration:none; display:inline-block; margin-bottom:22px; }
+    .heading { text-align:center; margin-bottom:25px; }
+    .heading h1 { font-size:clamp(25px,5vw,36px); margin-bottom:10px; }
+    .heading p { color:#9eacc1; line-height:1.8; }
+    .card {
+      background:linear-gradient(145deg,#111c30,#0b1322);
+      border:1px solid #263c57; border-radius:17px;
+      padding:22px; margin-bottom:18px;
+    }
+    .card h2 { font-size:19px; margin:0 0 17px; color:#00d4ff; }
+    .price { text-align:center; padding:20px; background:#0a1424; border-radius:13px; }
+    .price strong { display:block; font-size:38px; color:#00d4ff; }
+    .price span { color:#9eacc1; }
+    .wallet {
+      background:#0a1424; border:1px solid #344b66;
+      border-radius:13px; padding:17px; text-align:center;
+    }
+    .wallet-number { font-size:25px; font-weight:bold; direction:ltr; display:block; margin:10px; }
+    .copy {
+      background:#182a42; border:1px solid #46617f; color:white;
+      padding:10px 18px; border-radius:9px; cursor:pointer; font:inherit;
+    }
+    .steps { color:#c6d4e5; line-height:2.1; padding-right:20px; }
+    .field { margin-bottom:17px; }
+    .field label { display:block; margin-bottom:8px; font-size:14px; }
+    .field input {
+      width:100%; min-height:48px; padding:12px;
+      background:#080f1c; border:1px solid #30445e;
+      border-radius:10px; color:white; font:inherit;
+    }
+    .field input:focus { outline:none; border-color:#00d4ff; }
+    input[type=file] { padding:10px; }
+    .preview {
+      display:none; width:100%; max-height:300px; object-fit:contain;
+      margin-top:12px; border-radius:10px; background:#080f1c;
+    }
+    .primary {
+      width:100%; min-height:50px; border:0; border-radius:10px;
+      color:white; font:inherit; font-weight:bold; cursor:pointer;
+      background:linear-gradient(90deg,#00a9d6,#6c65ff);
+    }
+    .notice {
+      color:#9eacc1; font-size:13px; line-height:1.9; margin-top:13px;
+    }
+    .error {
+      display:none; padding:13px; margin-bottom:15px;
+      border-radius:10px; background:#351923;
+      border:1px solid #87404f; color:#ffb7c3; line-height:1.8;
+    }
+    .success {
+      display:none; padding:18px; border-radius:13px;
+      background:#102c28; border:1px solid #267b68;
+      color:#b8f3df; line-height:2;
+    }
+    @media(max-width:520px) { .card { padding:17px; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a href="review.html" class="back">← العودة لمراجعة البيانات</a>
+
+    <header class="heading">
+      <h1>إتمام دفع رسوم البحث</h1>
+      <p>حوّل الرسوم عبر فودافون كاش، ثم أرسل بيانات التحويل والإيصال للمراجعة.</p>
+    </header>
+
+    <section class="card">
+      <h2>رسوم إنشاء البحث</h2>
+      <div class="price">
+        <strong id="price">50 جنيهًا</strong>
+        <span>السعر الحالي لكل بحث</span>
+      </div>
+      <p class="notice">السعر المعروض افتراضي حاليًا، وسيتم ربطه بإعدادات المالك في قاعدة البيانات.</p>
+    </section>
+
+    <section class="card">
+      <h2>بيانات التحويل</h2>
+      <div class="wallet">
+        <span>حوّل المبلغ إلى رقم فودافون كاش التالي</span>
+        <strong class="wallet-number" id="walletNumber">01035649512</strong>
+        <button type="button" class="copy" id="copyButton">نسخ الرقم</button>
+      </div>
+      <ol class="steps">
+        <li>افتح محفظة فودافون كاش.</li>
+        <li>حوّل مبلغ رسوم البحث إلى الرقم الموضح.</li>
+        <li>احتفظ برقم العملية وصورة الإيصال.</li>
+        <li>املأ البيانات التالية وأرسل الطلب.</li>
+      </ol>
+    </section>
+
+    <section class="card" id="submissionCard">
+      <h2>إرسال إثبات الدفع</h2>
+      <div id="errorMessage" class="error"></div>
+
+      <form id="paymentForm">
+        <div class="field">
+          <label for="transactionId">رقم عملية التحويل</label>
+          <input id="transactionId" type="text" required maxlength="100"
+                 placeholder="اكتب رقم العملية كما يظهر في الإيصال">
+        </div>
+
+        <div class="field">
+          <label for="receipt">صورة إيصال التحويل</label>
+          <input id="receipt" type="file" accept="image/jpeg,image/png,image/webp" required>
+          <img id="receiptPreview" class="preview" alt="معاينة الإيصال">
+        </div>
+
+        <button type="submit" class="primary" id="submitButton">
+          إرسال طلب الدفع للمراجعة
+        </button>
+        <p class="notice">
+          إرسال الطلب لا يعني قبول الدفع. سيقوم المالك بمراجعة الإيصال ورقم العملية يدويًا.
+          لا يبدأ إنشاء البحث إلا بعد الموافقة.
+        </p>
+      </form>
+    </section>
+
+    <div id="successMessage" class="success">
+      تم تجهيز بيانات الطلب في هذه الصفحة، لكن لم يتم إرسالها إلى الخادم بعد.
+      يلزم ربط الصفحة بخدمة آمنة لحفظ الطلب وصورة الإيصال وإشعار المالك.
+    </div>
+  </main>
+
+  <script>
+    const walletNumber = "01035649512";
+    const receiptInput = document.getElementById("receipt");
+    const preview = document.getElementById("receiptPreview");
+    const errorBox = document.getElementById("errorMessage");
+    let receiptFile = null;
+
+    document.getElementById("copyButton").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(walletNumber);
+        document.getElementById("copyButton").textContent = "تم نسخ الرقم";
+      } catch {
+        document.getElementById("copyButton").textContent = walletNumber;
+      }
+    });
+
+    receiptInput.addEventListener("change", () => {
+      errorBox.style.display = "none";
+      const file = receiptInput.files[0];
+
+      if (!file) {
+        receiptFile = null;
+        preview.style.display = "none";
+        return;
+      }
+
+      const allowed = ["image/jpeg", "image/png", "image/webp"];
+
+      if (!allowed.includes(file.type)) {
+        showError("ارفع صورة بصيغة JPG أو PNG أو WEBP فقط.");
+        receiptInput.value = "";
+        receiptFile = null;
+        preview.style.display = "none";
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        showError("حجم صورة الإيصال يجب ألا يتجاوز 5 ميجابايت.");
+        receiptInput.value = "";
+        receiptFile = null;
+        preview.style.display = "none";
+        return;
+      }
+
+      receiptFile = file;
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+    });
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = "block";
+    }
+
+    document.getElementById("paymentForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      errorBox.style.display = "none";
+
+      const transactionId = document.getElementById("transactionId").value.trim();
+
+      if (!transactionId) {
+        showError("اكتب رقم عملية التحويل.");
+        return;
+      }
+
+      if (!receiptFile) {
+        showError("ارفع صورة إيصال التحويل.");
+        return;
+      }
+
+      const teamData = sessionStorage.getItem("bahthy_team_data");
+
+      if (!teamData) {
+        showError("بيانات البحث غير موجودة. ارجع إلى صفحة بيانات الفريق.");
+        return;
+      }
+
+      const pendingRequest = {
+        transactionId,
+        receiptName: receiptFile.name,
+        receiptSize: receiptFile.size,
+        walletNumber,
+        submittedAt: new Date().toISOString(),
+        status: "pending_review"
+      };
+
+      sessionStorage.setItem(
+        "bahthy_payment_draft",
+        JSON.stringify(pendingRequest)
+      );
+
+      document.getElementById("successMessage").style.display = "block";
+      document.getElementById("submissionCard").style.display = "none";
+    });
+  </script>
+</body>
+</html>
