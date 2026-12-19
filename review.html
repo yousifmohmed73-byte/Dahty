@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090e1a">
+  <title>مراجعة البحث | بحثي الذكي</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    * { box-sizing:border-box; }
+    body { min-height:100vh; background:#090e1a; color:#e7edf5; font-family:inherit; }
+    .page { width:min(850px,92%); margin:35px auto 60px; }
+    .back { color:#00d4ff; text-decoration:none; display:inline-block; margin-bottom:22px; }
+    .heading { text-align:center; margin-bottom:25px; }
+    .heading h1 { font-size:clamp(25px,5vw,36px); margin-bottom:10px; }
+    .heading p { color:#9eacc1; line-height:1.8; }
+    .card {
+      background:linear-gradient(145deg,#111c30,#0b1322);
+      border:1px solid #263c57; border-radius:17px;
+      padding:22px; margin-bottom:17px;
+    }
+    .card h2 { font-size:19px; margin:0 0 18px; color:#00d4ff; }
+    .item { padding:12px 0; border-bottom:1px solid #24354b; }
+    .item:last-child { border-bottom:0; }
+    .item span { display:block; color:#8fa2ba; font-size:13px; margin-bottom:6px; }
+    .item strong { display:block; line-height:1.8; overflow-wrap:anywhere; }
+    .students { display:grid; gap:10px; }
+    .student {
+      background:#0a1424; border:1px solid #243c57;
+      border-radius:10px; padding:12px;
+    }
+    .student span { color:#00d4ff; font-size:12px; display:block; margin-bottom:5px; }
+    .student strong { line-height:1.7; }
+    .empty { color:#8496ad; font-style:italic; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:22px; }
+    .btn {
+      min-height:49px; border-radius:10px; padding:12px;
+      font:inherit; font-weight:bold; cursor:pointer;
+    }
+    .edit { background:#15243a; color:#e7edf5; border:1px solid #38506d; }
+    .continue {
+      background:linear-gradient(90deg,#00a9d6,#6c65ff);
+      color:white; border:0;
+    }
+    .error {
+      display:none; padding:15px; border-radius:12px;
+      background:#351923; border:1px solid #87404f; color:#ffb7c3;
+      line-height:1.8;
+    }
+    .notice { color:#91a2b8; font-size:13px; line-height:1.8; }
+    @media(max-width:520px) {
+      .card { padding:17px; }
+      .actions { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a class="back" id="backLink" href="subjects.html">← العودة للتعديل</a>
+
+    <header class="heading">
+      <h1>مراجعة بيانات البحث</h1>
+      <p>راجع المعلومات التالية جيدًا قبل الانتقال إلى خطوة الدفع.</p>
+    </header>
+
+    <div id="errorMessage" class="error"></div>
+    <div id="reviewContent" hidden>
+      <section class="card">
+        <h2>موضوع البحث</h2>
+        <div class="item">
+          <span>المادة</span>
+          <strong id="subject"></strong>
+        </div>
+        <div class="item">
+          <span>الموضوع</span>
+          <strong id="topic"></strong>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>بيانات المجموعة</h2>
+        <div class="item">
+          <span>اسم المجموعة</span>
+          <strong id="groupName"></strong>
+        </div>
+        <div class="item">
+          <span>اسم المدرسة</span>
+          <strong id="schoolName"></strong>
+        </div>
+        <div class="item">
+          <span>المعلم أو المشرف</span>
+          <strong id="teacherName"></strong>
+        </div>
+        <div class="item">
+          <span>تاريخ بدء المشروع</span>
+          <strong id="startDate"></strong>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>أعضاء الفريق</h2>
+        <div class="students" id="students"></div>
+        <p class="notice">الأسماء الفارغة ستظل فارغة في البحث حتى تتم كتابتها يدويًا.</p>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn edit" id="editButton">تعديل البيانات</button>
+        <button type="button" class="btn continue" id="continueButton">تأكيد ومتابعة للدفع ←</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const errorBox = document.getElementById("errorMessage");
+    const reviewContent = document.getElementById("reviewContent");
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = "block";
+      reviewContent.hidden = true;
+    }
+
+    let data;
+
+    try {
+      const saved = sessionStorage.getItem("bahthy_team_data");
+      data = saved ? JSON.parse(saved) : null;
+    } catch {
+      data = null;
+    }
+
+    const subjectNames = {
+      arabic: "اللغة العربية",
+      history: "التاريخ الوطني",
+      programming: "البرمجة والذكاء الاصطناعي",
+      math: "الرياضيات",
+      physics: "الفيزياء",
+      english: "اللغة الإنجليزية"
+    };
+
+    if (
+      !data ||
+      !subjectNames[data.subject] ||
+      typeof data.topic !== "string" ||
+      !data.topic.trim() ||
+      !Array.isArray(data.students) ||
+      data.students.length < 2 ||
+      data.students.length > 6
+    ) {
+      showError("لم نعثر على بيانات فريق صحيحة. ارجع إلى صفحة بيانات الفريق وأدخل البيانات من جديد.");
+    } else {
+      reviewContent.hidden = false;
+
+      function setValue(id, value) {
+        const element = document.getElementById(id);
+        const clean = typeof value === "string" ? value.trim() : "";
+        element.textContent = clean || "لم يتم إدخال بيانات";
+        if (!clean) element.classList.add("empty");
+      }
+
+      setValue("subject", subjectNames[data.subject]);
+      setValue("topic", data.topic);
+      setValue("groupName", data.groupName);
+      setValue("schoolName", data.schoolName);
+      setValue("teacherName", data.teacherName);
+      setValue("startDate", data.startDate);
+
+      const studentsContainer = document.getElementById("students");
+      data.students.forEach((name, index) => {
+        const card = document.createElement("div");
+        card.className = "student";
+
+        const label = document.createElement("span");
+        label.textContent = "الطالب " + (index + 1);
+
+        const value = document.createElement("strong");
+        value.textContent = (typeof name === "string" && name.trim())
+          ? name.trim()
+          : "اسم متروك للكتابة اليدوية";
+
+        card.append(label, value);
+        studentsContainer.appendChild(card);
+      });
+
+      document.getElementById("backLink").href =
+        "team.html?subject=" + encodeURIComponent(data.subject) +
+        "&topic=" + encodeURIComponent(data.topic);
+
+      document.getElementById("editButton").addEventListener("click", () => {
+        window.location.href = document.getElementById("backLink").href;
+      });
+
+      document.getElementById("continueButton").addEventListener("click", () => {
+        window.location.href = "payment.html";
+      });
+    }
+  </script>
+</body>
+</html>
