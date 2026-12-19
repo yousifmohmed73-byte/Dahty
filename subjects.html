@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090e1a">
+  <title>اختيار المادة | BAHTHY</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-wrap {
+      width: min(1100px, 92%);
+      margin: auto;
+      padding: 55px 0 90px;
+    }
+    .page-head {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+    .page-head h1 {
+      font-size: clamp(27px, 5vw, 42px);
+      font-weight: 900;
+      margin: 12px 0;
+    }
+    .page-head h1 span { color: var(--cyan); }
+    .page-head p { color: var(--muted); font-size: 13px; }
+    .back-link {
+      display: inline-block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 25px;
+    }
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .subject-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 225px;
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: linear-gradient(145deg, #142238, #0d1625);
+      transition: .25s;
+      overflow: hidden;
+    }
+    .subject-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--cyan);
+      box-shadow: 0 15px 40px rgba(0,212,255,.08);
+    }
+    .subject-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: rgba(0,212,255,.09);
+      color: var(--cyan);
+      font-size: 25px;
+      margin-bottom: 18px;
+    }
+    .subject-card h2 { font-size: 18px; margin-bottom: 5px; }
+    .subject-card p { color: var(--muted); font-size: 12px; }
+    .subject-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 20px;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .subject-bottom span:last-child { font-size: 20px; }
+    .notice {
+      margin-top: 28px;
+      padding: 17px;
+      border: 1px solid rgba(0,212,255,.16);
+      border-radius: 14px;
+      background: rgba(0,212,255,.045);
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+    }
+    @media(max-width: 800px) {
+      .subjects-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media(max-width: 520px) {
+      .subjects-grid { grid-template-columns: 1fr; }
+      .subject-card { min-height: 190px; }
+      .page-wrap { padding-top: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-icon">B</span>
+      <span>
+        <strong>BAHTHY</strong>
+        <small>بحثي الذكي</small>
+      </span>
+    </a>
+    <a class="login-link" href="index.html">الرئيسية</a>
+  </header>
+
+  <main class="page-wrap">
+    <a class="back-link" href="index.html">← العودة إلى الرئيسية</a>
+
+    <div class="page-head">
+      <span class="section-kicker">الخطوة الأولى</span>
+      <h1>اختر <span>المادة الدراسية</span></h1>
+      <p>حدد المادة التي تريد إعداد بحثك فيها، ثم اختر موضوع البحث المناسب.</p>
+    </div>
+
+    <section class="subjects-grid">
+      <a class="subject-card" href="topics.html?subject=arabic">
+        <div class="subject-icon">ع</div>
+        <h2>اللغة العربية</h2>
+        <p>موضوعات اللغة والأدب والهوية والتواصل.</p>
+        <div class="subject-bottom">
+          <span>10 موضوعات</span><span>←</span>
+        </div>
+      </a>
+
+      <a class="subject-card" href="topics.html?subject=history">
+        <div class="subject-icon">⌛</div>
+        <h2>التاريخ الوطني</h2>
+        <p>محطات مهمة من تاريخ مصر ودورها الوطني.</p>
+        <div class="subject-bottom">
+          <span>10 موضوعات</span><span>←</span>
+        </div>
+      </a>
+
+      <a class="subject-card" href="topics.html?subject=programming">
+        <div class="subject-icon">⌘</div>
+        <h2>البرمجة والذكاء الاصطناعي</h2>
+        <p>التقنيات الحديثة والأمن الرقمي والذكاء الاصطناعي.</p>
+        <div class="subject-bottom">
+          <span>10 موضوعات</span><span>←</span>
+        </div>
+      </a>
+
+      <a class="subject-card" href="topics.html?subject=math">
+        <div class="subject-icon">∑</div>
+        <h2>الرياضيات</h2>
+        <p>تطبيقات الرياضيات في الحياة والعلوم والتكنولوجيا.</p>
+        <div class="subject-bottom">
+          <span>10 موضوعات</span><span>←</span>
+        </div>
+      </a>
+
+      <a class="subject-card" href="topics.html?subject=physics">
+        <div class="subject-icon">⚛</div>
+        <h2>الفيزياء</h2>
+        <p>تطبيقات الفيزياء في الأجهزة والطاقة والحركة.</p>
+        <div class="subject-bottom">
+          <span>6 موضوعات</span><span>←</span>
+        </div>
+      </a>
+
+      <a class="subject-card" href="topics.html?subject=english">
+        <div class="subject-icon">A</div>
+        <h2>اللغة الإنجليزية</h2>
+        <p>موضوعات باللغة الإنجليزية مرتبطة بالحياة المدرسية.</p>
+        <div class="subject-bottom">
+          <span>10 موضوعات</span><span>←</span>
+        </div>
+      </a>
+    </section>
+
+    <div class="notice">
+      ✦ اختر المادة أولًا، وستظهر لك موضوعات البحث المعتمدة الخاصة بها.
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="brand footer-brand">
+      <span class="brand-icon">B</span>
+      <span><strong>BAHTHY</strong><small>بحثي الذكي</small></span>
+    </div>
+    <p>© 2026 BAHTHY. جميع الحقوق محفوظة.</p>
+  </footer>
+</body>
+</html>
